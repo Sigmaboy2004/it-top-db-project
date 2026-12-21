@@ -1,0 +1,64 @@
+PC-C-01|Comfort Zone|available
+PC-C-02|Comfort Zone|available
+PC-C-03|Comfort Zone|available
+PC-C-04|Comfort Zone|available
+PC-C-05|Comfort Zone|available
+PC-C-06|Comfort Zone|available
+PC-C-07|Comfort Zone|available
+PC-C-08|Comfort Zone|available
+PC-C-09|Comfort Zone|available
+PC-C-10|Comfort Zone|available
+1|PC-C-01|available
+1|PC-C-02|available
+1|PC-C-03|available
+1|PC-C-04|available
+1|PC-C-05|available
+1|PC-C-06|available
+1|PC-C-07|available
+1|PC-C-08|available
+1|PC-C-09|available
+1|PC-C-10|available
+1|PC-C-11|available
+1|PC-C-12|available
+1|PC-C-13|available
+1|PC-C-14|available
+1|PC-C-15|available
+1|PC-C-16|available
+1|PC-C-17|available
+1|PC-C-18|available
+1|PC-C-19|available
+1|PC-C-20|available
+2|PC-V1-01|available
+2|PC-V1-02|available
+2|PC-V1-03|available
+2|PC-V1-04|available
+2|PC-V1-05|available
+2|PC-V1-06|available
+2|PC-V1-07|available
+2|PC-V1-08|available
+2|PC-V1-09|available
+1|PC-C-01|completed|Приход отмечен|Причина не указана|02:00:00
+2|PC-C-02|completed|Приход отмечен|Причина не указана|02:00:00
+3|PC-C-03|completed|Приход отмечен|Причина не указана|02:00:00
+4|PC-C-04|completed|Приход отмечен|Причина не указана|02:00:00
+5|PC-C-05|cancelled|Закрыта без игры|Клиент перенёс визит|02:00:00
+6|PC-C-06|completed|Приход отмечен|Причина не указана|02:00:00
+7|PC-C-07|completed|Приход отмечен|Причина не указана|02:00:00
+8|PC-C-08|completed|Приход отмечен|Причина не указана|02:00:00
+9|PC-C-09|completed|Приход отмечен|Причина не указана|02:00:00
+10|PC-C-10|cancelled|Закрыта без игры|Клиент перенёс визит|02:00:00
+11|PC-C-11|completed|Приход отмечен|Причина не указана|02:00:00
+12|PC-C-12|completed|Приход отмечен|Причина не указана|02:00:00
+13|PC-V2-01|completed|Приход отмечен|Причина не указана|02:00:00
+14|PC-C-13|completed|Приход отмечен|Причина не указана|02:00:00
+15|PC-C-14|completed|Приход отмечен|Причина не указана|02:00:00
+16|PC-C-15|completed|Приход отмечен|Причина не указана|02:00:00
+17|PC-C-16|completed|Приход отмечен|Причина не указана|02:00:00
+18|PC-C-17|completed|Приход отмечен|Причина не указана|02:00:00
+19|PC-C-18|completed|Приход отмечен|Причина не указана|02:00:00
+20|PC-C-19|completed|Приход отмечен|Причина не указана|02:00:00
+21|PC-C-20|completed|Приход отмечен|Причина не указана|02:00:00
+22|PC-V1-01|completed|Приход отмечен|Причина не указана|02:00:00
+23|PC-V1-02|completed|Приход отмечен|Причина не указана|02:00:00
+24|PC-V1-03|completed|Приход отмечен|Причина не указана|02:00:00
+25|PC-V1-04|reserved|Приход не отмечен|Причина не указана|02:00:00
