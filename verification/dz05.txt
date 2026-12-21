@@ -1,0 +1,17 @@
+A до|0|0
+BEGIN
+INSERT 0 1
+INSERT 0 1
+COMMIT
+A после COMMIT|1|1
+B до|0|0
+BEGIN
+INSERT 0 1
+B до ошибки|1|0
+B_SQLSTATE 23514
+ROLLBACK
+B после ROLLBACK|0|0
+
+Ожидаемая ошибка PostgreSQL:
+psql:<stdin>:43: ERROR:  new row for relation "booking_items" violates check constraint "booking_items_check1"
+DETAIL:  Failing row contains (27, 26, 47, 2027-07-09 11:01:46.02189+00, 2027-07-09 11:11:46.02189+00, reserved, null, null, null).

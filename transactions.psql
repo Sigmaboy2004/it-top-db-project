@@ -1,0 +1,51 @@
+-- Запускать psql на отдельной учебной базе. Сценарий A оставляет одну бронь.
+-- Для повторного прогона на той же базе задайте новый tag через psql -v.
+\set ON_ERROR_STOP on
+\if :{?tag}
+\else
+  \set tag DZ5-demo
+\endif
+SELECT :'tag' || '-A' AS note_a, :'tag' || '-B' AS note_b \gset
+
+SELECT 'A до' AS stage, count(DISTINCT b.booking_id) AS bookings,
+       count(i.booking_item_id) AS items
+FROM club.bookings b LEFT JOIN club.booking_items i USING (booking_id)
+WHERE b.notes = :'note_a';
+
+BEGIN;
+INSERT INTO club.bookings (client_id, employee_id, notes)
+VALUES (1, 1, :'note_a') RETURNING booking_id AS a_id \gset
+INSERT INTO club.booking_items (booking_id, computer_id, start_at, end_at)
+VALUES (:a_id, 48, now() + interval '200 days', now() + interval '200 days 2 hours');
+COMMIT;
+
+SELECT 'A после COMMIT' AS stage, count(DISTINCT b.booking_id) AS bookings,
+       count(i.booking_item_id) AS items
+FROM club.bookings b LEFT JOIN club.booking_items i USING (booking_id)
+WHERE b.notes = :'note_a';
+
+SELECT 'B до' AS stage, count(DISTINCT b.booking_id) AS bookings,
+       count(i.booking_item_id) AS items
+FROM club.bookings b LEFT JOIN club.booking_items i USING (booking_id)
+WHERE b.notes = :'note_b';
+
+BEGIN;
+INSERT INTO club.bookings (client_id, employee_id, notes)
+VALUES (1, 1, :'note_b') RETURNING booking_id AS b_id \gset
+SELECT 'B до ошибки' AS stage, count(DISTINCT b.booking_id) AS bookings,
+       count(i.booking_item_id) AS items
+FROM club.bookings b LEFT JOIN club.booking_items i USING (booking_id)
+WHERE b.notes = :'note_b';
+
+-- Интервал 10 минут нарушает минимальные 30 минут. Продолжаем только ради отката.
+\set ON_ERROR_STOP off
+INSERT INTO club.booking_items (booking_id, computer_id, start_at, end_at)
+VALUES (:b_id, 47, now() + interval '200 days', now() + interval '200 days 10 minutes');
+\echo B_SQLSTATE :SQLSTATE
+ROLLBACK;
+\set ON_ERROR_STOP on
+
+SELECT 'B после ROLLBACK' AS stage, count(DISTINCT b.booking_id) AS bookings,
+       count(i.booking_item_id) AS items
+FROM club.bookings b LEFT JOIN club.booking_items i USING (booking_id)
+WHERE b.notes = :'note_b';
