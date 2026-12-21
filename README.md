@@ -144,3 +144,115 @@
 | `session_status` | VARCHAR(20) NOT NULL | – |
 
 Ограничения: Статус active/completed; если завершение задано, оно позже начала.
+
+## Развёртывание (PostgreSQL 15)
+
+На пустой учебной базе: `psql -v ON_ERROR_STOP=1 -d <db> -f schema.sql`, затем так же запустить `seed.sql`. Скрипты запускаются в указанном порядке; повторно на заполненной базе их не запускают.
+
+Справочники rooms и hardware_profiles заполнены целиком: шесть залов и три комплектации. Для проверки есть NULL в почте клиента, компьютеры без броней, события точно на обеих границах ноября, а у трёх сотрудников разное количество броней.
+
+| Таблица | Фактически строк |
+|---|---:|
+| `rooms` | 6 |
+| `hardware_profiles` | 3 |
+| `computers` | 48 |
+| `clients` | 24 |
+| `employees` | 20 |
+| `bookings` | 24 |
+| `booking_items` | 25 |
+| `gaming_sessions` | 22 |
+
+Отдельные проверки, не являющиеся частью seed.sql: несуществующий зал отклонён внешним ключом `computers_room_id_fkey` (23503); повтор кода PC-C-01 отклонён `computers_computer_code_key` (23505). Тестовые вставки не изменили таблицы.
+
+## ER-диаграмма фактической схемы
+
+```mermaid
+erDiagram
+    rooms {
+        integer room_id PK "INTEGER NOT NULL"
+        varchar room_code UK "VARCHAR(30) NOT NULL"
+        varchar room_name "VARCHAR(100) NOT NULL"
+        varchar room_type "VARCHAR(30) NOT NULL"
+        integer capacity "INTEGER NOT NULL"
+        text description "TEXT NULL"
+    }
+    hardware_profiles {
+        integer profile_id PK "INTEGER NOT NULL"
+        varchar profile_name UK "VARCHAR(100) NOT NULL"
+        varchar headphones "VARCHAR(100) NULL"
+        varchar monitor_model "VARCHAR(150) NULL"
+        numeric monitor_diagonal "NUMERIC(4,1) NULL"
+        varchar monitor_resolution "VARCHAR(30) NULL"
+        integer monitor_refresh_rate "INTEGER NULL"
+        varchar keyboard "VARCHAR(100) NULL"
+        varchar mouse "VARCHAR(100) NULL"
+        varchar processor "VARCHAR(150) NULL"
+        varchar graphics_card "VARCHAR(150) NULL"
+        integer ram_gb "INTEGER NULL"
+        varchar ram_type "VARCHAR(20) NULL"
+        text description "TEXT NULL"
+    }
+    computers {
+        integer computer_id PK "INTEGER NOT NULL"
+        varchar computer_code UK "VARCHAR(30) NOT NULL"
+        integer room_id FK "INTEGER NOT NULL"
+        integer profile_id FK "INTEGER NOT NULL"
+        varchar computer_status "VARCHAR(20) NOT NULL"
+        text description "TEXT NULL"
+    }
+    clients {
+        integer client_id PK "INTEGER NOT NULL"
+        varchar first_name "VARCHAR(100) NOT NULL"
+        varchar last_name "VARCHAR(100) NULL"
+        varchar phone UK "VARCHAR(20) NOT NULL"
+        varchar email "VARCHAR(150) NULL"
+        timestamptz registered_at "TIMESTAMPTZ NOT NULL"
+        text notes "TEXT NULL"
+    }
+    employees {
+        integer employee_id PK "INTEGER NOT NULL"
+        varchar first_name "VARCHAR(100) NOT NULL"
+        varchar last_name "VARCHAR(100) NULL"
+        varchar login UK "VARCHAR(50) NOT NULL"
+        varchar role "VARCHAR(30) NOT NULL"
+        boolean is_active "BOOLEAN NOT NULL"
+        timestamptz created_at "TIMESTAMPTZ NOT NULL"
+    }
+    bookings {
+        integer booking_id PK "INTEGER NOT NULL"
+        integer client_id FK "INTEGER NOT NULL"
+        integer employee_id FK "INTEGER NOT NULL"
+        timestamptz created_at "TIMESTAMPTZ NOT NULL"
+        varchar booking_status "VARCHAR(30) NOT NULL"
+        text notes "TEXT NULL"
+    }
+    booking_items {
+        integer booking_item_id PK "INTEGER NOT NULL"
+        integer booking_id FK "INTEGER NOT NULL"
+        integer computer_id FK "INTEGER NOT NULL"
+        timestamptz start_at "TIMESTAMPTZ NOT NULL"
+        timestamptz end_at "TIMESTAMPTZ NOT NULL"
+        varchar item_status "VARCHAR(20) NOT NULL"
+        timestamptz arrived_at "TIMESTAMPTZ NULL"
+        timestamptz cancelled_at "TIMESTAMPTZ NULL"
+        text cancellation_reason "TEXT NULL"
+    }
+    gaming_sessions {
+        integer session_id PK "INTEGER NOT NULL"
+        integer computer_id FK "INTEGER NOT NULL"
+        integer client_id FK "INTEGER NULL"
+        integer booking_item_id FK, UK "INTEGER NULL"
+        timestamptz started_at "TIMESTAMPTZ NOT NULL"
+        timestamptz ended_at "TIMESTAMPTZ NULL"
+        varchar session_status "VARCHAR(20) NOT NULL"
+    }
+    rooms ||..o{ computers : "room_id"
+    hardware_profiles ||..o{ computers : "profile_id"
+    clients ||..o{ bookings : "client_id"
+    employees ||..o{ bookings : "employee_id"
+    bookings ||..o{ booking_items : "booking_id"
+    computers ||..o{ booking_items : "computer_id"
+    computers ||..o{ gaming_sessions : "computer_id"
+    clients o|..o{ gaming_sessions : "client_id"
+    booking_items o|..o| gaming_sessions : "booking_item_id"
+```

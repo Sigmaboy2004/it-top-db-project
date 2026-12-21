@@ -1,0 +1,38 @@
+BEGIN
+CREATE SCHEMA
+CREATE EXTENSION
+SET
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+COMMIT
+BEGIN
+SET
+INSERT 0 6
+INSERT 0 3
+INSERT 0 48
+INSERT 0 24
+INSERT 0 20
+INSERT 0 24
+INSERT 0 25
+INSERT 0 22
+COMMIT
+
+{'rooms': 6, 'hardware_profiles': 3, 'computers': 48, 'clients': 24, 'employees': 20, 'bookings': 24, 'booking_items': 25, 'gaming_sessions': 22}
+psql:<stdin>:1: ERROR:  23503: insert or update on table "computers" violates foreign key constraint "computers_room_id_fkey"
+DETAIL:  Key (room_id)=(999) is not present in table "rooms".
+SCHEMA NAME:  club
+TABLE NAME:  computers
+CONSTRAINT NAME:  computers_room_id_fkey
+LOCATION:  ri_ReportViolation, ri_triggers.c:2661
+psql:<stdin>:1: ERROR:  23505: duplicate key value violates unique constraint "computers_computer_code_key"
+DETAIL:  Key (computer_code)=(PC-C-01) already exists.
+SCHEMA NAME:  club
+TABLE NAME:  computers
+CONSTRAINT NAME:  computers_computer_code_key
+LOCATION:  _bt_check_unique, nbtinsert.c:671
