@@ -1,0 +1,4 @@
+first_name,last_name,phone,email
+Тестовый,Клиент A,+79990001001,lab-client-a@example.invalid
+Тестовый,Клиент B,+79990001002,lab-client-b@example.invalid
+Тестовый,Клиент C,+79990001003,lab-client-c@example.invalid

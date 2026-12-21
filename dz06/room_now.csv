@@ -1,0 +1,7 @@
+room_id,room_name,pcs,free_now,playing,waiting,maintenance,busy_pct
+1,Comfort Zone,20,20,0,0,0,0.00
+2,Squad,10,9,0,0,1,0.00
+3,Trio,6,6,0,0,0,0.00
+4,Duo,2,2,0,0,0,0.00
+5,VIP 4,5,5,0,0,0,0.00
+6,VIP 5,5,5,0,0,0,0.00

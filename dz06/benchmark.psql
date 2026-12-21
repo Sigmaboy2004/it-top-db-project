@@ -1,0 +1,39 @@
+\set ON_ERROR_STOP on
+BEGIN;
+\o existing_indexes.txt
+SELECT indexdef FROM pg_indexes
+WHERE schemaname='club' AND tablename='booking_items' ORDER BY indexname;
+\o result_before.csv
+\pset format csv
+SELECT status,count(*) AS places,round(100.0*count(*)/sum(count(*)) OVER(),2) AS pct
+FROM club.booking_details
+WHERE start_at>=now()-interval '30 days' AND start_at<now()
+GROUP BY status
+ORDER BY places DESC,status;
+\pset format aligned
+\o plan_before.txt
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT status,count(*) AS places,round(100.0*count(*)/sum(count(*)) OVER(),2) AS pct
+FROM club.booking_details
+WHERE start_at>=now()-interval '30 days' AND start_at<now()
+GROUP BY status
+ORDER BY places DESC,status;
+\o
+CREATE INDEX dz6_booking_items_start_at_idx ON club.booking_items (start_at);
+\o result_after.csv
+\pset format csv
+SELECT status,count(*) AS places,round(100.0*count(*)/sum(count(*)) OVER(),2) AS pct
+FROM club.booking_details
+WHERE start_at>=now()-interval '30 days' AND start_at<now()
+GROUP BY status
+ORDER BY places DESC,status;
+\pset format aligned
+\o plan_after.txt
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT status,count(*) AS places,round(100.0*count(*)/sum(count(*)) OVER(),2) AS pct
+FROM club.booking_details
+WHERE start_at>=now()-interval '30 days' AND start_at<now()
+GROUP BY status
+ORDER BY places DESC,status;
+\o
+ROLLBACK;

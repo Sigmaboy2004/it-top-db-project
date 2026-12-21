@@ -1,0 +1,38 @@
+                                                                                                                                                                   QUERY PLAN                                                                                                                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=613.05..613.27 rows=87 width=72) (actual time=0.277..0.281 rows=3 loops=1)
+   Sort Key: (count(*)) DESC, (CASE WHEN (((i.item_status)::text = 'reserved'::text) AND ((i.start_at + '00:15:00'::interval) <= statement_timestamp())) THEN 'no_show'::character varying WHEN (((i.item_status)::text = 'arrived'::text) AND (i.end_at <= statement_timestamp())) THEN 'completed'::character varying ELSE i.item_status END)
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=195
+   ->  WindowAgg  (cost=603.73..610.25 rows=87 width=72) (actual time=0.260..0.266 rows=3 loops=1)
+         Buffers: shared hit=195
+         ->  GroupAggregate  (cost=603.73..606.77 rows=87 width=40) (actual time=0.239..0.243 rows=3 loops=1)
+               Group Key: (CASE WHEN (((i.item_status)::text = 'reserved'::text) AND ((i.start_at + '00:15:00'::interval) <= statement_timestamp())) THEN 'no_show'::character varying WHEN (((i.item_status)::text = 'arrived'::text) AND (i.end_at <= statement_timestamp())) THEN 'completed'::character varying ELSE i.item_status END)
+               Buffers: shared hit=195
+               ->  Sort  (cost=603.73..603.94 rows=87 width=32) (actual time=0.225..0.230 rows=63 loops=1)
+                     Sort Key: (CASE WHEN (((i.item_status)::text = 'reserved'::text) AND ((i.start_at + '00:15:00'::interval) <= statement_timestamp())) THEN 'no_show'::character varying WHEN (((i.item_status)::text = 'arrived'::text) AND (i.end_at <= statement_timestamp())) THEN 'completed'::character varying ELSE i.item_status END)
+                     Sort Method: quicksort  Memory: 28kB
+                     Buffers: shared hit=195
+                     ->  Hash Join  (cost=2.66..600.92 rows=87 width=32) (actual time=0.086..0.201 rows=63 loops=1)
+                           Hash Cond: (i.computer_id = c.computer_id)
+                           Buffers: shared hit=195
+                           ->  Nested Loop  (cost=0.58..597.07 rows=87 width=29) (actual time=0.037..0.135 rows=63 loops=1)
+                                 Buffers: shared hit=194
+                                 ->  Index Scan using dz6_booking_items_start_at_idx on booking_items i  (cost=0.29..18.53 rows=87 width=33) (actual time=0.024..0.035 rows=63 loops=1)
+                                       Index Cond: ((start_at >= (now() - '30 days'::interval)) AND (start_at < now()))
+                                       Buffers: shared hit=5
+                                 ->  Index Only Scan using bookings_pkey on bookings b  (cost=0.29..6.65 rows=1 width=4) (actual time=0.001..0.001 rows=1 loops=63)
+                                       Index Cond: (booking_id = i.booking_id)
+                                       Heap Fetches: 63
+                                       Buffers: shared hit=189
+                           ->  Hash  (cost=1.48..1.48 rows=48 width=4) (actual time=0.033..0.034 rows=48 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on computers c  (cost=0.00..1.48 rows=48 width=4) (actual time=0.020..0.024 rows=48 loops=1)
+                                       Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=32
+ Planning Time: 1.482 ms
+ Execution Time: 0.400 ms
+(34 rows)
+

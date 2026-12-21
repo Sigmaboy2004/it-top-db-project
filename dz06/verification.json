@@ -1,0 +1,14 @@
+{
+  "postgres": "15.20",
+  "clients_before": 24,
+  "clients_after_valid": 27,
+  "clients_after_invalid": 27,
+  "partial_rows": 0,
+  "error": "psql:<stdin>:8: ERROR:  duplicate key value violates unique constraint \"clients_phone_key\"\nDETAIL:  Key (phone)=(+79990001001) already exists.\nCONTEXT:  COPY clients, line 3",
+  "export_rows": 6,
+  "booking_items_total": 30085,
+  "before_ms": "9.258",
+  "after_ms": "0.400",
+  "same_query_result": true,
+  "temporary_index_rolled_back": true
+}

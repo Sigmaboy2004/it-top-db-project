@@ -1,0 +1,42 @@
+                                                                                                                                                                   QUERY PLAN                                                                                                                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1724.07..1724.28 rows=84 width=72) (actual time=9.146..9.148 rows=3 loops=1)
+   Sort Key: (count(*)) DESC, (CASE WHEN (((i.item_status)::text = 'reserved'::text) AND ((i.start_at + '00:15:00'::interval) <= statement_timestamp())) THEN 'no_show'::character varying WHEN (((i.item_status)::text = 'arrived'::text) AND (i.end_at <= statement_timestamp())) THEN 'completed'::character varying ELSE i.item_status END)
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=660
+   ->  WindowAgg  (cost=1715.09..1721.39 rows=84 width=72) (actual time=9.128..9.135 rows=3 loops=1)
+         Buffers: shared hit=660
+         ->  GroupAggregate  (cost=1715.09..1718.03 rows=84 width=40) (actual time=9.085..9.088 rows=3 loops=1)
+               Group Key: (CASE WHEN (((i.item_status)::text = 'reserved'::text) AND ((i.start_at + '00:15:00'::interval) <= statement_timestamp())) THEN 'no_show'::character varying WHEN (((i.item_status)::text = 'arrived'::text) AND (i.end_at <= statement_timestamp())) THEN 'completed'::character varying ELSE i.item_status END)
+               Buffers: shared hit=660
+               ->  Sort  (cost=1715.09..1715.30 rows=84 width=32) (actual time=9.068..9.072 rows=63 loops=1)
+                     Sort Key: (CASE WHEN (((i.item_status)::text = 'reserved'::text) AND ((i.start_at + '00:15:00'::interval) <= statement_timestamp())) THEN 'no_show'::character varying WHEN (((i.item_status)::text = 'arrived'::text) AND (i.end_at <= statement_timestamp())) THEN 'completed'::character varying ELSE i.item_status END)
+                     Sort Method: quicksort  Memory: 28kB
+                     Buffers: shared hit=660
+                     ->  Nested Loop  (cost=0.44..1712.40 rows=84 width=32) (actual time=0.046..9.038 rows=63 loops=1)
+                           Buffers: shared hit=660
+                           ->  Nested Loop  (cost=0.29..1701.53 rows=84 width=29) (actual time=0.029..8.964 rows=63 loops=1)
+                                 Buffers: shared hit=652
+                                 ->  Seq Scan on booking_items i  (cost=0.00..1139.91 rows=84 width=33) (actual time=0.021..8.810 rows=63 loops=1)
+                                       Filter: ((start_at < now()) AND (start_at >= (now() - '30 days'::interval)))
+                                       Rows Removed by Filter: 30022
+                                       Buffers: shared hit=463
+                                 ->  Index Only Scan using bookings_pkey on bookings b  (cost=0.29..6.69 rows=1 width=4) (actual time=0.002..0.002 rows=1 loops=63)
+                                       Index Cond: (booking_id = i.booking_id)
+                                       Heap Fetches: 63
+                                       Buffers: shared hit=189
+                           ->  Memoize  (cost=0.15..0.31 rows=1 width=4) (actual time=0.001..0.001 rows=1 loops=63)
+                                 Cache Key: i.computer_id
+                                 Cache Mode: logical
+                                 Hits: 59  Misses: 4  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                 Buffers: shared hit=8
+                                 ->  Index Only Scan using computers_pkey on computers c  (cost=0.14..0.30 rows=1 width=4) (actual time=0.004..0.004 rows=1 loops=4)
+                                       Index Cond: (computer_id = i.computer_id)
+                                       Heap Fetches: 4
+                                       Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=26
+ Planning Time: 0.549 ms
+ Execution Time: 9.258 ms
+(38 rows)
+

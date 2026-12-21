@@ -1,0 +1,8 @@
+                                                                                                                            indexdef                                                                                                                            
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ CREATE INDEX booking_items_computer_id_tstzrange_excl ON club.booking_items USING gist (computer_id, tstzrange(start_at, end_at, '[)'::text)) WHERE ((item_status)::text = ANY ((ARRAY['reserved'::character varying, 'arrived'::character varying])::text[]))
+ CREATE UNIQUE INDEX booking_items_pkey ON club.booking_items USING btree (booking_item_id)
+ CREATE INDEX due_items ON club.booking_items USING btree (start_at) WHERE ((item_status)::text = 'reserved'::text)
+ CREATE INDEX items_parent ON club.booking_items USING btree (booking_id)
+(4 rows)
+

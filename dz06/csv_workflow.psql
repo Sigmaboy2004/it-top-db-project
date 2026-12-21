@@ -1,0 +1,21 @@
+\set ON_ERROR_STOP on
+SELECT count(*) AS clients_before FROM club.clients;
+\copy club.clients(first_name,last_name,phone,email) FROM 'clients_import.csv' WITH (FORMAT csv, HEADER MATCH, ENCODING 'UTF8')
+SELECT count(*) AS clients_after FROM club.clients \gset
+\echo clients_after :clients_after
+\echo Ожидается отклонение второй загрузки по уникальности телефона.
+\set ON_ERROR_STOP off
+\copy club.clients(first_name,last_name,phone,email) FROM 'clients_invalid.csv' WITH (FORMAT csv, HEADER MATCH, ENCODING 'UTF8')
+\set ON_ERROR_STOP on
+SELECT count(*) AS clients_after_invalid,
+       count(*) FILTER (WHERE phone='+79990001004') AS partial_rows,
+       count(*) = :clients_after AND count(*) FILTER (WHERE phone='+79990001004') = 0 AS rejected
+FROM club.clients \gset
+\echo clients_after_invalid :clients_after_invalid partial_rows :partial_rows
+\if :rejected
+\else
+\echo Неверная загрузка изменила данные.
+SELECT 1 / 0 AS validation_failed;
+\endif
+SELECT * FROM club.room_now ORDER BY room_id;
+\copy (SELECT * FROM club.room_now ORDER BY room_id) TO 'room_now.csv' WITH (FORMAT csv, HEADER, ENCODING 'UTF8')
